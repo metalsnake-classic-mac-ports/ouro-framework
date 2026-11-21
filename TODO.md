@@ -2,9 +2,6 @@
 
 Open work only.
 
-- [ ] On GitHub (public, `metalsnake-classic-mac-ports/ouro-framework`) with the tag v0.1.0
-      (made locally): the ports' next releases need it ([RELEASING.md](RELEASING.md)); the
-      user creates the repository or says so
 - [ ] Quagmire's records and timeline onto `ouro-play` (it keeps its own `records.rs` and
       `timeline.rs`, which came first; S.C.Out and Harry use `ouro-play`)
 - [ ] Gamepad mapping onto `Key` shared by the ports (now each port maps it)
