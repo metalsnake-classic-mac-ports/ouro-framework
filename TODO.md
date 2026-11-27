@@ -14,3 +14,9 @@ Open work only.
       game's extract code, with progress, and is kept as an Ouro dataset
       (decided 2026-11-19: only Harry needs it; Quagmire, Sammy and S.C.Out
       took no add-on files)
+- [ ] Entries too long for their row (level names, settings): today the
+      lists draw them in the smaller `Role::Small`, then cut them with "...".
+      Either two-line rows (the row grows when its text needs it), or the
+      chosen entry's text scrolls sideways while it is selected. Seen with
+      Sammy's Star Trek font, where the smaller size has to be the bitmap
+      scaled down (Ouro-Quagmire, 2026-11-27).
