@@ -18,3 +18,8 @@ png = "0.18"
 hound = "3"
 claxon = "0.4.3"
 lewton = "0.10"
+# the library online: the games fetch with it, the library's own tool does not
+ureq = { version = "3.6", optional = true }
+
+[features]
+online = ["dep:ureq"]

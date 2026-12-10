@@ -21,6 +21,10 @@ room, the layout gets a setting; a game does not rebuild a screen.
   - `library`: the games the program plays, each with its fan datasets;
     the selection starts on the game played last (Return: Continue);
     "Add from a file..." and "Get packs online...".
+  - `online`: "Get packs online...": the library's packs for the game,
+    each marked installed or with an update; the chosen one's preview,
+    authors, licence, size and description, and Install / Update. The
+    port fetches (with `ouro-pack`'s `online`) and installs.
   - `browser`: choosing a file inside the game (full screen, gamepad),
     for where dragging a file onto the window does not work.
   - `menu`: a game's main menu, a column of entries in a box the port
@@ -59,6 +63,10 @@ room, the layout gets a setting; a game does not rebuild a screen.
   a game's catalogue (`ouro-pack catalogue DATA-PACK.zip GAME
   PORT-VERSION WIDTHxHEIGHT`), and puts a pack into the library's index
   or takes it out (`publish`, `remove`; for the library's Actions).
+  With the feature `online` it fetches the index, previews and packs
+  over HTTPS (a pack is checked against the index's size and SHA-256);
+  `OURO_PACKS_INDEX=<url>` points it at another index, for tests (plain
+  HTTP only to this computer).
 
 Releasing a port that uses it (the Homebrew formula brings the framework
 as a resource): [RELEASING.md](RELEASING.md).

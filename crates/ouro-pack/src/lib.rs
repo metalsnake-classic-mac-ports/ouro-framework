@@ -9,11 +9,14 @@
 //!   sizes, no content), to check a mod without the game's data.
 //! - [`check`]: every check of a pack's zip.
 //! - [`index`]: the library's `index.json`.
+//! - `online` (feature `online`): the index, previews and packs fetched.
 
 pub mod catalogue;
 pub mod check;
 pub mod index;
 pub mod manifest;
+#[cfg(feature = "online")]
+pub mod online;
 
 // the version types of the manifest and the index, for the ports
 pub use semver;
