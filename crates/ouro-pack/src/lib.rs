@@ -15,8 +15,11 @@ pub mod check;
 pub mod index;
 pub mod manifest;
 
+// the version types of the manifest and the index, for the ports
+pub use semver;
+
 pub use catalogue::Catalogue;
-pub use check::{Report, check};
+pub use check::{Report, check, read_manifest};
 pub use index::Index;
 pub use manifest::{Kind, Manifest};
 

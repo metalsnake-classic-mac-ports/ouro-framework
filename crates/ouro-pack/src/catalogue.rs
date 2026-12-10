@@ -90,25 +90,38 @@ impl Catalogue {
     /// writes).
     pub fn from_data_pack(zip_bytes: &[u8], game: &str, port: Version, screen: (u32, u32)) -> Result<Catalogue, String> {
         let mut zip = zip::ZipArchive::new(Cursor::new(zip_bytes)).map_err(|error| format!("data pack: {error}"))?;
-        let mut files = BTreeMap::new();
+        let mut files = Vec::new();
         for index in 0..zip.len() {
             let mut entry = zip.by_index(index).map_err(|error| format!("data pack: {error}"))?;
+            if entry.is_dir() {
+                continue;
+            }
             let path = entry.name().map_err(|error| format!("data pack: {error}"))?.to_string();
-            if entry.is_dir() || path == DATA_PACK_MARKER {
+            let mut bytes = Vec::new();
+            entry.read_to_end(&mut bytes).map_err(|error| format!("{path}: {error}"))?;
+            files.push((path, bytes));
+        }
+        Catalogue::from_files(files.iter().map(|(path, bytes)| (path.as_str(), bytes.as_slice())), game, port, screen)
+    }
+
+    /// The catalogue of a game's data pack already read (a port's files
+    /// by path).
+    pub fn from_files<'a>(files: impl IntoIterator<Item = (&'a str, &'a [u8])>, game: &str, port: Version, screen: (u32, u32)) -> Result<Catalogue, String> {
+        let mut catalogue = Catalogue { game: game.to_string(), port, screen, files: BTreeMap::new() };
+        for (path, bytes) in files {
+            if path == DATA_PACK_MARKER {
                 continue;
             }
             let size = if path.ends_with(".png") {
-                let mut bytes = Vec::new();
-                entry.read_to_end(&mut bytes).map_err(|error| format!("{path}: {error}"))?;
                 let decoder = png::Decoder::new(Cursor::new(bytes));
-                let info = decoder.read_info().map_err(|error| format!("{path}: {error}"))?;
-                Some((info.info().width, info.info().height))
+                let reader = decoder.read_info().map_err(|error| format!("{path}: {error}"))?;
+                Some((reader.info().width, reader.info().height))
             } else {
                 None
             };
-            files.insert(path, size);
+            catalogue.files.insert(path.to_string(), size);
         }
-        Ok(Catalogue { game: game.to_string(), port, screen, files })
+        Ok(catalogue)
     }
 
     /// The top-level folders of the game's files (where a level pack may

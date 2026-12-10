@@ -287,3 +287,20 @@ fn sounds_are_at_most_20_minutes() {
     writer.finalize().unwrap();
     assert_one_problem(problems(|files| set(files, "sounds/128.wav", out.into_inner())), "longer than 20 minutes");
 }
+
+#[test]
+fn the_manifest_alone() {
+    assert_eq!(ouro_pack::read_manifest(Cursor::new(zip(&good_files()))).unwrap().id, "smooth-sammy");
+    let mut files = good_files();
+    files.retain(|(path, _)| path != "pack.toml");
+    assert!(ouro_pack::read_manifest(Cursor::new(zip(&files))).is_err());
+}
+
+#[test]
+fn a_catalogue_from_files_already_read() {
+    let frame = png(4, 3);
+    let files = [("pack.txt", b"Quagmire data pack 1\n".as_slice()), ("frames/a.png", frame.as_slice()), ("sounds/1.wav", b"RIFF".as_slice())];
+    let catalogue = Catalogue::from_files(files, "quagmire", semver::Version::new(0, 1, 0), (512, 364)).unwrap();
+    assert_eq!(catalogue.files.len(), 2, "pack.txt is not a file a pack replaces");
+    assert_eq!(catalogue.files["frames/a.png"], Some((4, 3)));
+}

@@ -144,6 +144,19 @@ pub fn check(zip_bytes: &[u8], catalogue: &Catalogue) -> Report {
     report
 }
 
+/// Only the manifest of a pack's zip, for listing packs already installed
+/// (checked when they were added) or files in a file browser: from a file
+/// it reads only the zip's directory and the manifest. Err: why it cannot
+/// be read.
+pub fn read_manifest(zip_file: impl Read + std::io::Seek) -> Result<Manifest, Vec<String>> {
+    let mut zip = zip::ZipArchive::new(zip_file).map_err(|error| vec![format!("not a zip file that can be read: {error}")])?;
+    let entry = zip.by_name(manifest::FILE).map_err(|_| vec![format!("{} is missing", manifest::FILE)])?;
+    let mut bytes = Vec::new();
+    // one byte more than a manifest may have, so Manifest::parse says it is too large
+    entry.take(manifest::MAX_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|error| vec![format!("{}: {error}", manifest::FILE)])?;
+    Manifest::parse(&bytes)
+}
+
 /// A path as it may stand in a pack: relative, '/' between its parts, no
 /// part empty, "." or "..", no backslash or colon (Windows), no control
 /// characters.
