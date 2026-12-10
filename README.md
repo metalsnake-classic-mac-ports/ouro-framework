@@ -7,7 +7,7 @@ library, adding packs, a game's menu, the level selection, the keys
 page, the options page, the timeline).
 
 The split (decided 2026-11-19): the framework holds what a screen does
-and where things go - state, keys, mouse, layout. How it looks is the
+and where things go (state, keys, mouse, layout). How it looks is the
 game's: each port draws the screens through a `Theme` (colours, font,
 boxes, its title picture behind), so a screen works the same in every
 port and looks like the game it belongs to. Where a game needs more
@@ -59,7 +59,7 @@ The ports find this repository next to theirs:
     ouro-ui = { path = "../ouro-framework/crates/ouro-ui" }
     ouro-play = { path = "../ouro-framework/crates/ouro-play" }
 
-    cargo test
+The framework's own tests run with `cargo test` in this repository.
 
 ## Licence
 
