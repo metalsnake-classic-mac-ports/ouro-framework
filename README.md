@@ -22,7 +22,8 @@ room, the layout gets a setting; a game does not rebuild a screen.
     the selection starts on the game played last (Return: Continue);
     "Add from a file..." and "Get packs online...".
   - `online`: "Get packs online...": the library's packs for the game,
-    each marked installed or with an update; the chosen one's preview,
+    each marked installed, with an update, or withdrawn (installed from
+    the library, which no longer has it); the chosen one's preview,
     authors, licence, size and description, and Install / Update. The
     port fetches (with `ouro-pack`'s `online`) and installs.
   - `browser`: choosing a file inside the game (full screen, gamepad),

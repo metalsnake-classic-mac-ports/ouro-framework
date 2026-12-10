@@ -18,6 +18,9 @@ pub enum Installed {
     Yes,
     /// An older version is installed (the one named)
     Older(String),
+    /// Installed from the library, which no longer has it (the maintainer
+    /// removed it): it stays installed, the player decides
+    Withdrawn,
 }
 
 /// A pack of the library, as the screen shows it.
@@ -155,7 +158,7 @@ impl Online {
 
     fn take(&self) -> Option<Action> {
         let entry = self.chosen()?;
-        (entry.installed != Installed::Yes).then(|| Action::Install(entry.id.clone()))
+        matches!(entry.installed, Installed::No | Installed::Older(_)).then(|| Action::Install(entry.id.clone()))
     }
 
     fn scroll(&mut self, visible: usize) {
@@ -261,6 +264,7 @@ impl Online {
                 Installed::No => ("", Ink::Dim),
                 Installed::Yes => ("installed", Ink::Dim),
                 Installed::Older(_) => ("update", Ink::Accent),
+                Installed::Withdrawn => ("withdrawn", Ink::Dim),
             };
             let state_width = theme.width(Role::Small, state);
             let base = (top + BASE) as f32;
@@ -288,8 +292,10 @@ impl Online {
                 (Ink::Dim, format!("{} by {}", entry.kind, entry.authors)),
                 (Ink::Dim, format!("{}, licence {}", entry.size, entry.licence)),
             ];
-            if let Installed::Older(old) = &entry.installed {
-                lines.push((Ink::Accent, format!("Installed: {old}")));
+            match &entry.installed {
+                Installed::Older(old) => lines.push((Ink::Accent, format!("Installed: {old}"))),
+                Installed::Withdrawn => lines.push((Ink::Accent, "No longer in the pack library; still installed".to_string())),
+                _ => {}
             }
             let description_lines = 7 - lines.len();
             lines.extend(wrap(theme, Role::Small, &entry.description, room, description_lines).into_iter().map(|line| (Ink::Normal, line)));
@@ -299,7 +305,7 @@ impl Online {
             let (label, active) = match entry.installed {
                 Installed::No => ("Install", true),
                 Installed::Older(_) => ("Update", true),
-                Installed::Yes => ("Installed", false),
+                Installed::Yes | Installed::Withdrawn => ("Installed", false),
             };
             let active = active && self.busy.is_none();
             theme.button(surface, l.button, active, active);
@@ -314,7 +320,7 @@ impl Online {
             (Some(busy), _) => (format!("{busy}   Esc: back"), Ink::Accent),
             (None, Some(message)) => (message.clone(), Ink::Accent),
             (None, None) => match chosen.map(|entry| &entry.installed) {
-                Some(Installed::Yes) => ("↑ ↓: choose   Esc: back".to_string(), Ink::Dim),
+                Some(Installed::Yes | Installed::Withdrawn) => ("↑ ↓: choose   Esc: back".to_string(), Ink::Dim),
                 Some(_) => ("Return: install   ↑ ↓: choose   Esc: back".to_string(), Ink::Dim),
                 None => ("Esc: back".to_string(), Ink::Dim),
             },
@@ -382,6 +388,16 @@ mod tests {
         online.key(Key::Up, SCREEN);
         assert_eq!(online.chosen().unwrap().id, "c");
         assert_eq!(online.key(Key::Back, SCREEN), Some(Action::Close));
+    }
+
+    #[test]
+    fn withdrawn_packs_are_shown_not_installed() {
+        let mut online = Online::new("Sammy", "source");
+        online.set_packs(vec![entry("gone", Installed::Withdrawn)]);
+        assert_eq!(online.key(Key::Accept, SCREEN), None);
+        let shown = texts(&mut online);
+        assert!(shown.contains(&"withdrawn".to_string()), "{shown:?}");
+        assert!(shown.iter().any(|t| t.starts_with("No longer in the pack library")), "{shown:?}");
     }
 
     #[test]
