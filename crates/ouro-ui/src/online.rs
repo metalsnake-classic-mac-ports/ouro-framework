@@ -63,8 +63,8 @@ pub struct Online {
     pub busy: Option<String>,
     /// How the last thing went, in place of the keys at the bottom
     pub message: Option<String>,
-    /// Where the packs come from, shown at the top right (the players are
-    /// told the game goes online, and to where)
+    /// Where the packs come from, shown at the bottom right (the players
+    /// are told the game goes online, and to where)
     pub source: String,
     selected: usize,
     first: usize,
@@ -230,10 +230,8 @@ impl Online {
         let mut texts = Vec::new();
         theme.backdrop(surface, screen);
         let heading_base = (screen.top + MARGIN + 14) as f32;
-        let source_width = theme.width(Role::Small, &self.source);
-        let heading_room = (screen.width() - 2 * MARGIN) as f32 - source_width - 16.0;
+        let heading_room = (screen.width() - 2 * MARGIN) as f32;
         texts.push(theme.text(l.list.left as f32, heading_base, Role::Heading, Ink::Accent, &fit(theme, Role::Heading, &format!("Packs for {}", self.game), heading_room)));
-        texts.push(theme.text(screen.right as f32 - MARGIN as f32 - source_width, heading_base, Role::Small, Ink::Dim, &self.source));
 
         theme.panel(surface, l.list);
         let visible = visible_rows(&l);
@@ -266,9 +264,11 @@ impl Online {
             };
             let state_width = theme.width(Role::Small, state);
             let base = (top + BASE) as f32;
-            texts.push(theme.text((rect.left + 6) as f32, base, Role::Row, ink(Ink::Normal), &fit(theme, Role::Row, &entry.name, room - state_width - 8.0)));
+            // the state clear of the highlight's ends (Sammy's are pointed)
+            let state_right = rect.right as f32 - 14.0;
+            texts.push(theme.text((rect.left + 6) as f32, base, Role::Row, ink(Ink::Normal), &fit(theme, Role::Row, &entry.name, room - state_width - 16.0)));
             if !state.is_empty() {
-                texts.push(theme.text(rect.right as f32 - 6.0 - state_width, base, Role::Small, ink(state_ink), state));
+                texts.push(theme.text(state_right - state_width, base, Role::Small, ink(state_ink), state));
             }
         }
         if self.first > 0 {
@@ -319,7 +319,9 @@ impl Online {
                 None => ("Esc: back".to_string(), Ink::Dim),
             },
         };
-        let hint_room = (screen.width() - 2 * MARGIN) as f32;
+        let source_width = theme.width(Role::Small, &self.source);
+        texts.push(theme.text(screen.right as f32 - MARGIN as f32 - source_width, bottom, Role::Small, Ink::Dim, &self.source));
+        let hint_room = (screen.width() - 2 * MARGIN) as f32 - source_width - 16.0;
         texts.push(theme.text(l.list.left as f32, bottom, Role::Hint, ink, &fit(theme, Role::Hint, &hint, hint_room)));
         texts
     }
