@@ -55,8 +55,10 @@ room, the layout gets a setting; a game does not rebuild a screen.
   pack's files and picture sizes, without content) and the library's
   `index.json`. The library's Actions and the games run the same checks.
   The command-line tool `ouro-pack` checks a pack (`ouro-pack check
-  PACK.zip CATALOGUE.txt`) and writes a game's catalogue (`ouro-pack
-  catalogue DATA-PACK.zip GAME PORT-VERSION WIDTHxHEIGHT`).
+  [--json] PACK.zip CATALOGUE`, a catalogue or a folder of them), writes
+  a game's catalogue (`ouro-pack catalogue DATA-PACK.zip GAME
+  PORT-VERSION WIDTHxHEIGHT`), and puts a pack into the library's index
+  or takes it out (`publish`, `remove`; for the library's Actions).
 
 Releasing a port that uses it (the Homebrew formula brings the framework
 as a resource): [RELEASING.md](RELEASING.md).
