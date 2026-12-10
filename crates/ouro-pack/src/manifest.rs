@@ -13,6 +13,12 @@ pub const FORMAT: u32 = 1;
 /// The manifest's file name in a pack.
 pub const FILE: &str = "pack.toml";
 
+/// The graphics scales a pack may have: each a multiple of the smaller
+/// ones, so packs of any of them can be on together (the game draws at the
+/// largest and enlarges the others by whole numbers), and at most 4 (the
+/// games draw in software; 4 is 2048 x 1456 for Quagmire).
+pub const SCALES: [u32; 3] = [1, 2, 4];
+
 /// The games of the Ouro ports, by the ids the ports use.
 pub const GAMES: [&str; 4] = ["quagmire", "sammy", "scout", "harry"];
 
@@ -47,6 +53,7 @@ pub struct Manifest {
     /// The port versions the pack works with
     pub port: VersionReq,
     /// Pictures at this whole multiple of the original's size
+    /// One of [`SCALES`]
     pub scale: u32,
     /// What a level pack raises, by the game's names
     pub limits: BTreeMap<String, u32>,
@@ -149,8 +156,8 @@ impl Manifest {
         if port.is_err() {
             problems.push(format!("game port \"{}\" is not a version range like >=0.2", raw.game.port));
         }
-        if raw.graphics.scale == 0 || raw.graphics.scale > 16 {
-            problems.push("graphics scale: a whole number from 1 to 16".to_string());
+        if !SCALES.contains(&raw.graphics.scale) {
+            problems.push("graphics scale: 1, 2 or 4".to_string());
         }
         if raw.kind == Kind::Mod && !raw.limits.is_empty() {
             problems.push("limits are for level packs; a mod has none".to_string());
@@ -230,6 +237,17 @@ scale = 2
         assert!(Manifest::parse(format!("{GOOD}\n[limits]\nplatforms = 20\n").as_bytes()).is_err());
         let levels = GOOD.replace("kind = \"mod\"", "kind = \"levels\"");
         assert_eq!(Manifest::parse(format!("{levels}\n[limits]\nplatforms = 20\n").as_bytes()).unwrap().limits["platforms"], 20);
+    }
+
+    #[test]
+    fn scales_1_2_4() {
+        for scale in [1, 2, 4] {
+            assert_eq!(Manifest::parse(GOOD.replace("scale = 2", &format!("scale = {scale}")).as_bytes()).unwrap().scale, scale);
+        }
+        for scale in [0, 3, 8] {
+            let problems = Manifest::parse(GOOD.replace("scale = 2", &format!("scale = {scale}")).as_bytes()).unwrap_err();
+            assert_eq!(problems, ["graphics scale: 1, 2 or 4"], "scale {scale}");
+        }
     }
 
     #[test]
