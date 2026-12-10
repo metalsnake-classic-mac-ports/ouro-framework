@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ouro-ui", "crates/ouro-play"]
+members = ["crates/ouro-ui", "crates/ouro-play", "crates/ouro-pack"]
 
 [workspace.package]
 version = "0.2.0"

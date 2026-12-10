@@ -48,6 +48,16 @@ room, the layout gets a setting; a game does not rebuild a screen.
   - `saved`: Continue's state in a file that names its format;
   - `picture`: RGB pictures as PNG, halved for the snapshots.
 
+- `ouro-pack`: fan datasets ("packs", rule 8) and the pack library
+  (`ouro-packs`; its FORMAT.md describes the format): the manifest
+  `pack.toml`, the checks of a pack's zip (sizes, paths, file types,
+  every picture and sound decoded once), a game's catalogue (its data
+  pack's files and picture sizes, without content) and the library's
+  `index.json`. The library's Actions and the games run the same checks.
+  The command-line tool `ouro-pack` checks a pack (`ouro-pack check
+  PACK.zip CATALOGUE.txt`) and writes a game's catalogue (`ouro-pack
+  catalogue DATA-PACK.zip GAME PORT-VERSION WIDTHxHEIGHT`).
+
 Releasing a port that uses it (the Homebrew formula brings the framework
 as a resource): [RELEASING.md](RELEASING.md).
 
@@ -58,6 +68,7 @@ The ports find this repository next to theirs:
     [dependencies]
     ouro-ui = { path = "../ouro-framework/crates/ouro-ui" }
     ouro-play = { path = "../ouro-framework/crates/ouro-play" }
+    ouro-pack = { path = "../ouro-framework/crates/ouro-pack" }
 
 The framework's own tests run with `cargo test` in this repository.
 
