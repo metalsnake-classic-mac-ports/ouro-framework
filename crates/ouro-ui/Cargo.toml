@@ -7,3 +7,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+# "Get packs online...": the pack library fetched (`get_packs`)
+ouro-pack = { path = "../ouro-pack", features = ["online"], optional = true }
+
+[features]
+get-packs = ["dep:ouro-pack"]

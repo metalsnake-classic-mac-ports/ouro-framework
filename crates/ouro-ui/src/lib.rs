@@ -11,6 +11,8 @@
 //! shows what the screens draw.
 
 pub mod browser;
+#[cfg(feature = "get-packs")]
+pub mod get_packs;
 pub mod keys;
 pub mod levels;
 pub mod library;

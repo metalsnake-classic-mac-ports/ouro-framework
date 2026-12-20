@@ -5,7 +5,9 @@ Open work only.
 - [ ] Quagmire's records and timeline onto `ouro-play` (it keeps its own `records.rs` and
       `timeline.rs`, which came first; S.C.Out and Harry use `ouro-play`)
 - [ ] Gamepad mapping onto `Key` shared by the ports (now each port maps it)
-- [ ] The pack library's screen: level packs (phase 4 of `../ouro-packs/PLAN.md`)
+- [ ] The pack library's screen: level packs in the game library (phase 4 of
+      `../ouro-packs/PLAN.md`); Harry lists and installs its world packs (kind `levels`)
+      on its own WORLDS page since 2026-12-20
 - [ ] `ouro-pack`: extra files a port loads beyond its data pack's (in-between animation
       steps, frames facing left) in the catalogue, once a port loads them
 - [ ] The system's file dialog as a second way in the browser (SDL3
