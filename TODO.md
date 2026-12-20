@@ -10,11 +10,6 @@ Open work only.
       steps, frames facing left) in the catalogue, once a port loads them
 - [ ] The system's file dialog as a second way in the browser (SDL3
       `SDL_ShowOpenFileDialog`; leaves full screen while open)
-- [ ] A hook for a game's own conversion when adding a file: an original's fan
-      file (Harry's custom worlds `Hwld`, data files `Hrdt`) goes through the
-      game's extract code, with progress, and is kept as an Ouro dataset
-      (decided 2026-11-19: only Harry needs it; Quagmire, Sammy and S.C.Out
-      took no add-on files)
 - [ ] Entries too long for their row (level names, settings): today the
       lists draw them in the smaller `Role::Small`, then cut them with "...".
       Either two-line rows (the row grows when its text needs it), or the
