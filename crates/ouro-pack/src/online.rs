@@ -2,7 +2,8 @@
 //! the packs, fetched over HTTPS. A game calls these from a thread of its
 //! own; they block until done.
 //!
-//! The index comes from [`INDEX_URL`], or from the address in the
+//! There is a library for the games of each machine ([`library_of`]). Its
+//! index comes from its address, or from the one in the
 //! environment variable [`INDEX_ENV`] (tests serve a library of their own
 //! from `http://127.0.0.1`, so nothing has to be published). Plain HTTP is
 //! refused for anything but this computer.
@@ -12,13 +13,36 @@ use std::time::Duration;
 
 use crate::index::{Index, Release};
 
-/// Where the library's index lies (the main branch of `ouro-packs`).
-pub const INDEX_URL: &str = "https://raw.githubusercontent.com/metalsnake-classic-mac-ports/ouro-packs/main/index.json";
+/// A pack library: a repository `ouro-packs`.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Library {
+    /// Where its index lies (on the main branch)
+    pub index_url: &'static str,
+    /// The library, as the games name it to the players
+    pub source: &'static str,
+}
 
-/// The library, as the games name it to the players.
-pub const SOURCE: &str = "github.com/metalsnake-classic-mac-ports/ouro-packs";
+/// The library of the classic Mac games.
+pub const MAC: Library = Library {
+    index_url: "https://raw.githubusercontent.com/metalsnake-classic-mac-ports/ouro-packs/main/index.json",
+    source: "github.com/metalsnake-classic-mac-ports/ouro-packs",
+};
 
-/// The environment variable that replaces [`INDEX_URL`].
+/// The library of the Atari ST games.
+pub const ATARI_ST: Library = Library {
+    index_url: "https://raw.githubusercontent.com/metalsnake-classic-atarist-ports/ouro-packs/main/index.json",
+    source: "github.com/metalsnake-classic-atarist-ports/ouro-packs",
+};
+
+/// The library that has the packs of a game (by its id in `pack.toml`).
+pub fn library_of(game: &str) -> &'static Library {
+    match game {
+        "thriller" => &ATARI_ST,
+        _ => &MAC,
+    }
+}
+
+/// The environment variable that replaces a library's index address.
 pub const INDEX_ENV: &str = "OURO_PACKS_INDEX";
 
 /// The most an index may be.
@@ -28,9 +52,9 @@ pub const MAX_INDEX: u64 = 4 << 20;
 /// picture of 16M pixels; a sensible one is far smaller).
 pub const MAX_PREVIEW: u64 = 16 << 20;
 
-/// The index's address: [`INDEX_ENV`] if it is set, else [`INDEX_URL`].
-pub fn index_url() -> String {
-    std::env::var(INDEX_ENV).ok().filter(|url| !url.is_empty()).unwrap_or_else(|| INDEX_URL.to_string())
+/// The index's address: [`INDEX_ENV`] if it is set, else the library's.
+pub fn index_url(library: &Library) -> String {
+    std::env::var(INDEX_ENV).ok().filter(|url| !url.is_empty()).unwrap_or_else(|| library.index_url.to_string())
 }
 
 /// Whether `url` may be fetched: HTTPS, or HTTP to this computer.
@@ -89,9 +113,9 @@ pub fn fetch(url: &str, limit: u64, mut progress: impl FnMut(u64, Option<u64>) -
     Ok(bytes)
 }
 
-/// The library's index.
-pub fn fetch_index() -> Result<Index, String> {
-    let bytes = fetch(&index_url(), MAX_INDEX, |_, _| true)?;
+/// A library's index.
+pub fn fetch_index(library: &Library) -> Result<Index, String> {
+    let bytes = fetch(&index_url(library), MAX_INDEX, |_, _| true)?;
     Index::parse(&String::from_utf8_lossy(&bytes))
 }
 
@@ -159,6 +183,15 @@ mod tests {
             zip: format!("{address}/pack.zip"),
             preview: format!("{address}/preview.png"),
             approved: "2026-12-10".into(),
+        }
+    }
+
+    #[test]
+    fn every_game_has_its_library() {
+        for game in crate::manifest::GAMES {
+            let library = library_of(game);
+            assert_eq!(library == &ATARI_ST, game == "thriller", "{game}");
+            assert!(allowed(library.index_url));
         }
     }
 

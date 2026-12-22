@@ -4,6 +4,8 @@ Open work only.
 
 - [ ] Quagmire's records and timeline onto `ouro-play` (it keeps its own `records.rs` and
       `timeline.rs`, which came first; S.C.Out and Harry use `ouro-play`)
+- [ ] Quagmire's and Harry's installed packs onto `ouro_pack::store` and
+      `get_packs::installed` (they keep their own code, which came first; Ouro Thriller uses the shared one)
 - [ ] Gamepad mapping onto `Key` shared by the ports (now each port maps it)
 - [ ] The pack library's screen: level packs in the game library (phase 4 of
       `../ouro-packs/PLAN.md`); Harry lists and installs its world packs (kind `levels`)

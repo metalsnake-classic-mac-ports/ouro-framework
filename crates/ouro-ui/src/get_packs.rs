@@ -70,6 +70,17 @@ impl Here {
     }
 }
 
+/// The packs of a [`Store`](ouro_pack::Store), as the screen needs them.
+pub fn installed(store: &ouro_pack::Store) -> Vec<Here> {
+    let from_library = store.from_library();
+    let here = |pack: ouro_pack::Installed| {
+        let size = std::fs::metadata(&pack.file).map_or(0, |file| file.len());
+        let is_librarys = from_library.contains(&pack.manifest.id);
+        Here::of(&pack.manifest, size, is_librarys, if is_librarys { pack.preview() } else { None })
+    };
+    store.installed().into_iter().map(here).collect()
+}
+
 fn kind_text(kind: ouro_pack::Kind) -> String {
     match kind {
         ouro_pack::Kind::Mod => "Mod".to_string(),
@@ -149,13 +160,14 @@ impl<G, P: Send + 'static> GetPacks<G, P> {
     /// index on its way. `port` is the port's version
     /// (`env!("CARGO_PKG_VERSION")`), `decode` makes a preview's picture.
     pub fn open(game: G, game_id: &str, game_name: &str, port: &str, decode: fn(&[u8]) -> Option<P>) -> GetPacks<G, P> {
+        let library = ouro_pack::online::library_of(game_id);
         let (sender, news) = channel();
         let to_screen = sender.clone();
         std::thread::spawn(move || {
-            let _ = to_screen.send(News::Index(ouro_pack::online::fetch_index()));
+            let _ = to_screen.send(News::Index(ouro_pack::online::fetch_index(library)));
         });
         GetPacks {
-            screen: Online::new(game_name, ouro_pack::online::SOURCE),
+            screen: Online::new(game_name, library.source),
             game,
             game_id: game_id.to_string(),
             port: Version::parse(port).unwrap_or_else(|_| Version::new(0, 0, 0)),

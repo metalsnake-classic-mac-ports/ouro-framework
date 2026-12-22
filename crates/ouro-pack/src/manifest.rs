@@ -20,7 +20,7 @@ pub const FILE: &str = "pack.toml";
 pub const SCALES: [u32; 3] = [1, 2, 4];
 
 /// The games of the Ouro ports, by the ids the ports use.
-pub const GAMES: [&str; 4] = ["quagmire", "sammy", "scout", "harry"];
+pub const GAMES: [&str; 5] = ["quagmire", "sammy", "scout", "harry", "thriller"];
 
 /// The largest manifest.
 pub const MAX_BYTES: usize = 16 * 1024;
