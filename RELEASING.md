@@ -1,7 +1,7 @@
 # Releasing a port that uses ouro-framework
 
-The ports take `ouro-ui` and `ouro-play` by path, from `../ouro-framework`
-next to them. That keeps working on both at once simple (a change here is in
+The ports take the framework's crates (`ouro-ui`, `ouro-play`, `ouro-pack`)
+by path, from `../ouro-framework` next to them. That keeps working on both at once simple (a change here is in
 the ports at the next build) and keeps their `Cargo.lock` stable: a path
 dependency has no source in the lock file, so it reads the same wherever the
 framework comes from.
@@ -47,6 +47,6 @@ source and the path, and `--locked` fails on the path form.)
 
 ## The version
 
-One version for both crates (`workspace.package.version`), raised with
+One version for all crates (`workspace.package.version`), raised with
 each tag: 0.x while the screens still change; a change a port must follow
 (a field, a function's arguments) raises the minor version.
