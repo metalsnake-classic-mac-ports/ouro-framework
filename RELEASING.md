@@ -2,9 +2,11 @@
 
 The ports take the framework's crates (`ouro-ui`, `ouro-play`, `ouro-pack`)
 by path, from `../ouro-framework` next to them. That keeps working on both at once simple (a change here is in
-the ports at the next build) and keeps their `Cargo.lock` stable: a path
-dependency has no source in the lock file, so it reads the same wherever the
-framework comes from.
+the ports at the next build). A path dependency has no source in a port's
+`Cargo.lock`, so the file reads the same wherever the framework comes from.
+It does list the framework's version and its crates' dependencies: when one of
+those changes here, the next build of a port rewrites the port's `Cargo.lock`.
+Commit that in the port right away (`build: update the lock file`).
 
 A build from a port's archive alone (Homebrew, CI) has no
 `../ouro-framework`, so it brings the framework itself: the framework's
@@ -22,8 +24,11 @@ source and the path, and `--locked` fails on the path form.)
 1. The framework: everything the port needs committed; a tag
    (`git tag v0.1.0`), pushed with the repository
    (`metalsnake-classic-mac-ports/ouro-framework`, public).
-2. The port: release as before (CHANGELOG, version, tag); its README or
-   CHANGELOG names the framework tag it was built with.
+2. The port: `FRAMEWORK_REF` in `.github/workflows/windows.yml` raised to that
+   tag, and `Cargo.lock` matching it (the workflow builds with `--locked`:
+   check with `cargo check --locked` and the framework at the tag). Then
+   release as before (CHANGELOG, version, tag); its README or CHANGELOG names
+   the framework tag it was built with.
 3. The formula in the tap (`homebrew-games`), besides the port's `url`:
 
    ```ruby
