@@ -106,7 +106,7 @@ impl Keys {
         texts.push(theme.text(p.left as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, tr("Keys", "Tasten")));
         theme.panel(surface, p);
         // the columns: after the longest action, then after the longest key
-        let action_w = bindings.iter().map(|b| theme.width(Role::Row, &b.action)).fold(theme.width(Role::Row, tr("Defaults", "Vorgaben")), f32::max);
+        let action_w = bindings.iter().map(|b| theme.width(Role::Row, &b.action)).fold(theme.width(Role::Row, tr("Defaults", "Zurücksetzen")), f32::max);
         let key_x = p.left as f32 + 16.0 + action_w + 24.0;
         let key_w = bindings.iter().map(|b| theme.width(Role::Row, &b.key)).fold(theme.width(Role::Row, tr("Key", "Taste")), f32::max);
         let pad_x = key_x + key_w + 24.0;
@@ -134,7 +134,7 @@ impl Keys {
                         texts.push(theme.text(pad_x, base, Role::Row, ink, &b.pad));
                     }
                 }
-                None => texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, if k == bindings.len() { tr("Defaults", "Vorgaben") } else { tr("Back", "Zurück") })),
+                None => texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, if k == bindings.len() { tr("Defaults", "Zurücksetzen") } else { tr("Back", "Zurück") })),
             }
         }
         let below = row_rect(p, rows).top + 4;
