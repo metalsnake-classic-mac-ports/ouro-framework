@@ -194,6 +194,19 @@ impl Levels {
         texts.push(theme.text(l.list.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, tr("↑ ↓ choose   ← →: a page   Return: play   Esc: back", "↑ ↓ wählen   ← →: seitenweise   Eingabe: spielen   Esc: zurück")));
         texts
     }
+
+    /// Short remarks at the right end of the rows, by row (empty: none), for a port that has any. To be drawn after
+    /// [`Levels::draw`].
+    pub fn draw_badges<T: Theme>(&self, theme: &T, screen: Rect, badges: &[&str]) -> Vec<T::Text> {
+        let l = layout(screen);
+        let shown = badges.iter().enumerate().skip(self.first).take(visible(&l)).filter(|(_, badge)| !badge.is_empty());
+        shown.map(|(k, badge)| {
+            let ink = if k == self.selected { Ink::Chosen } else { Ink::Accent };
+            let base = (l.rows.top + (k - self.first) as i32 * ROW + BASE) as f32;
+            theme.text(l.rows.right as f32 - 4.0 - theme.width(Role::Row, badge), base, Role::Row, ink, badge)
+        })
+        .collect()
+    }
 }
 
 #[cfg(test)]
@@ -222,6 +235,19 @@ mod tests {
         s.key(Key::Down, r.len(), SCREEN);
         assert_eq!((s.selected, s.first), (0, 0), "round the end");
         assert_eq!(s.key(Key::Accept, r.len(), SCREEN), Some(Choice::Take(0)));
+    }
+
+    #[test]
+    fn badges_stand_in_their_rows() {
+        let mut s = Levels::default();
+        s.select(40, SCREEN);
+        let names: Vec<String> = (1..=100).map(|k| if k == 38 { "!".to_string() } else { String::new() }).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let badges = s.draw_badges(&Plain, SCREEN, &names);
+        let texts = s.draw(&Plain, &mut Record::default(), SCREEN, "Levels", &rows(100), &[], |_, _| {});
+        let row = texts.iter().find(|t| t.3 == "Level 38").unwrap();
+        assert_eq!((badges.len(), badges[0].1), (1, row.1));
+        assert!(badges[0].0 as i32 > layout(SCREEN).rows.right - 20);
     }
 
     #[test]
