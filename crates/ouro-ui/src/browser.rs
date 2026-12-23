@@ -6,6 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::language::tr;
 use crate::{Ink, Key, Mark, Rect, Role, Theme, fit};
 
 /// A file or folder in the list.
@@ -53,8 +54,8 @@ fn layout(screen: Rect) -> Layout {
 /// The places found in `home`: Downloads, Desktop, Documents (when there)
 /// and the home folder itself.
 pub fn places(home: &Path) -> Vec<(String, PathBuf)> {
-    let mut v: Vec<(String, PathBuf)> = ["Downloads", "Desktop", "Documents"].iter().map(|n| (n.to_string(), home.join(n))).filter(|(_, p)| p.is_dir()).collect();
-    v.push(("Home".into(), home.to_path_buf()));
+    let mut v: Vec<(String, PathBuf)> = [("Downloads", "Downloads"), ("Desktop", "Schreibtisch"), ("Documents", "Dokumente")].iter().map(|(folder, german)| (tr(folder, german).to_string(), home.join(folder))).filter(|(_, p)| p.is_dir()).collect();
+    v.push((tr("Home", "Benutzerordner").into(), home.to_path_buf()));
     v
 }
 
@@ -203,7 +204,7 @@ impl Browser {
         let l = layout(screen);
         let mut texts = Vec::new();
         theme.backdrop(surface, screen);
-        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, "Add from a file"));
+        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, tr("Add from a file", "Aus Datei hinzufügen")));
         for (k, rect) in self.place_rects(&l, &|s| theme.width(Role::Small, s)).into_iter().enumerate() {
             let on = k == self.place && self.folder == self.places[k].1;
             theme.button(surface, rect, false, on);
@@ -230,7 +231,7 @@ impl Browser {
             let note = match (&e.note, e.folder) {
                 (_, true) => String::new(),
                 (Some(n), _) => n.clone(),
-                (None, _) => "not usable here".into(),
+                (None, _) => tr("not usable here", "hier nicht nutzbar").into(),
             };
             let note_width = theme.width(Role::Small, &note);
             let name_room = row.width() as f32 - 40.0 - note_width;
@@ -249,7 +250,7 @@ impl Browser {
             (screen.bottom - 8) as f32,
             Role::Hint,
             Ink::Dim,
-            "Return: open or add   ↑ ↓: choose   ← →: places   Esc: back",
+            tr("Return: open or add   ↑ ↓: choose   ← →: places   Esc: back", "Eingabe: öffnen, hinzufügen   ↑ ↓: wählen   ← →: Orte   Esc: zurück"),
         ));
         texts
     }

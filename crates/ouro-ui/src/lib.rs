@@ -14,6 +14,7 @@ pub mod browser;
 #[cfg(feature = "get-packs")]
 pub mod get_packs;
 pub mod keys;
+pub mod language;
 pub mod levels;
 pub mod library;
 pub mod menu;

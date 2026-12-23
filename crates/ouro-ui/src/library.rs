@@ -10,6 +10,7 @@
 //! Continue. The screen draws in the style of the chosen game: the port
 //! passes the theme of [`Library::game`] to [`Library::draw`].
 
+use crate::language::tr;
 use crate::{Ink, Key, Mark, Rect, Role, Theme, fit};
 
 /// A game the program plays.
@@ -216,7 +217,7 @@ impl Library {
             Row::Add => Some(Action::Add),
             Row::Online if self.online => Some(Action::Online),
             Row::Online => {
-                self.message = Some("The pack library is not there yet".into());
+                self.message = Some(tr("The pack library is not there yet", "Die Paket-Bibliothek gibt es noch nicht").into());
                 None
             }
         }
@@ -273,7 +274,7 @@ impl Library {
     }
 
     fn labels(&self) -> (&'static str, &'static str) {
-        (if self.games[self.shown].saved { "Continue" } else { "Play" }, "Title and menu")
+        (if self.games[self.shown].saved { tr("Continue", "Fortsetzen") } else { tr("Play", "Spielen") }, tr("Title and menu", "Titel und Menü"))
     }
 
     fn buttons(&self, l: &Layout) -> (Rect, Option<Rect>) {
@@ -299,9 +300,9 @@ impl Library {
         let l = layout(screen);
         let mut texts = Vec::new();
         theme.backdrop(surface, l.screen);
-        texts.push(theme.text(l.list.left as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, "Games"));
+        texts.push(theme.text(l.list.left as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, tr("Games", "Spiele")));
         if drop_hint {
-            let hint = "or drop a file on this window";
+            let hint = tr("or drop a file on this window", "oder eine Datei auf dieses Fenster ziehen");
             let w = theme.width(Role::Small, hint);
             texts.push(theme.text(screen.right as f32 - MARGIN as f32 - w, (screen.top + MARGIN + 14) as f32, Role::Small, Ink::Dim, hint));
         }
@@ -353,11 +354,11 @@ impl Library {
         let hint = match &self.message {
             Some(m) => m.clone(),
             None => match rows[self.selected] {
-                Row::Game(_) if game.menu => "Return: start   ← →: button   ↑ ↓: choose   Esc: quit".into(),
-                Row::Game(_) => "Return: start   ↑ ↓: choose   Esc: quit".into(),
-                Row::Dataset(..) => "Return or Space: on / off   ↑ ↓: choose   Esc: quit".into(),
-                Row::Add => "Return: choose a file   ↑ ↓: choose   Esc: quit".into(),
-                Row::Online => "Return: open   ↑ ↓: choose   Esc: quit".into(),
+                Row::Game(_) if game.menu => tr("Return: start   ← →: button   ↑ ↓: choose   Esc: quit", "Eingabe: starten   ← →: Knopf   ↑ ↓: wählen   Esc: beenden").into(),
+                Row::Game(_) => tr("Return: start   ↑ ↓: choose   Esc: quit", "Eingabe: starten   ↑ ↓: wählen   Esc: beenden").into(),
+                Row::Dataset(..) => tr("Return or Space: on / off   ↑ ↓: choose   Esc: quit", "Eingabe oder Leertaste: an / aus   ↑ ↓: wählen   Esc: beenden").into(),
+                Row::Add => tr("Return: choose a file   ↑ ↓: choose   Esc: quit", "Eingabe: Datei wählen   ↑ ↓: wählen   Esc: beenden").into(),
+                Row::Online => tr("Return: open   ↑ ↓: choose   Esc: quit", "Eingabe: öffnen   ↑ ↓: wählen   Esc: beenden").into(),
             },
         };
         texts.push(theme.text(l.list.left as f32, bottom, Role::Hint, if self.message.is_some() { Ink::Accent } else { Ink::Dim }, &hint));
@@ -379,13 +380,13 @@ impl Library {
             }
             Row::Dataset(g, d) => {
                 let set = &self.games[g].datasets[d];
-                let state = if set.on { "on" } else { "off" };
+                let state = if set.on { tr("on", "an") } else { tr("off", "aus") };
                 let w = theme.width(Role::Small, state);
                 texts.push(theme.text(x + 14.0, base, Role::Row, ink(if set.on { Ink::Normal } else { Ink::Dim }), &fit(theme, Role::Row, &format!("+ {}", set.name), room - 24.0 - w)));
                 texts.push(theme.text(rect.right as f32 - 6.0 - w, base, Role::Small, ink(Ink::Dim), state));
             }
-            Row::Add => texts.push(theme.text(x, base, Role::Row, ink(Ink::Accent), "+ Add from a file...")),
-            Row::Online => texts.push(theme.text(x, base, Role::Row, ink(if self.online { Ink::Accent } else { Ink::Dim }), "Get packs online...")),
+            Row::Add => texts.push(theme.text(x, base, Role::Row, ink(Ink::Accent), tr("+ Add from a file...", "+ Aus Datei hinzufügen..."))),
+            Row::Online => texts.push(theme.text(x, base, Role::Row, ink(if self.online { Ink::Accent } else { Ink::Dim }), tr("Get packs online...", "Pakete online holen..."))),
         }
     }
 }

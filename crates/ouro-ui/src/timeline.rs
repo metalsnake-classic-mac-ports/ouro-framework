@@ -10,6 +10,7 @@
 //! gets their tree: each one's parent and whether its data is gone
 //! (dropped for memory: then it is a link of the tree only).
 
+use crate::language::tr;
 use crate::{Ink, Key, Rect, Role, Theme, fit};
 
 /// A snapshot as the tree sees it.
@@ -186,12 +187,12 @@ impl Timeline {
         let l = layout(screen);
         let mut texts = Vec::new();
         theme.backdrop(surface, screen);
-        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, "Timeline"));
+        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, tr("Timeline", "Zeitleiste")));
         let Some(k) = self.chosen else {
-            let text = "No snapshots yet: one is kept every few seconds of play";
+            let text = tr("No snapshots yet: one is kept every few seconds of play", "Noch keine Schnappschüsse: Alle paar Sekunden Spiel wird einer behalten");
             let w = theme.width(Role::Row, text);
             texts.push(theme.text((screen.left + screen.right) as f32 / 2.0 - w / 2.0, (screen.top + screen.bottom) as f32 / 2.0, Role::Row, Ink::Normal, text));
-            texts.push(theme.text((screen.left + MARGIN) as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, "Esc: back"));
+            texts.push(theme.text((screen.left + MARGIN) as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, tr("Esc: back", "Esc: zurück")));
             return texts;
         };
         theme.panel(surface, l.preview.inset(-2));
@@ -236,7 +237,7 @@ impl Timeline {
                 theme.fill(surface, r, Ink::Accent);
             }
         }
-        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, "← → time   ↑ ↓ branch   Return: play from here   Esc: back"));
+        texts.push(theme.text((screen.left + MARGIN) as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, tr("← → time   ↑ ↓ branch   Return: play from here   Esc: back", "← → Zeit   ↑ ↓ Zweig   Eingabe: ab hier spielen   Esc: zurück")));
         texts
     }
 }

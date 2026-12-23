@@ -8,6 +8,7 @@
 //! it what it is doing ([`Online::busy`]) and how it went
 //! ([`Online::message`]).
 
+use crate::language::tr;
 use crate::{Ink, Key, Mark, Rect, Role, Theme, fit};
 
 /// Whether a pack is on this computer.
@@ -234,16 +235,16 @@ impl Online {
         theme.backdrop(surface, screen);
         let heading_base = (screen.top + MARGIN + 14) as f32;
         let heading_room = (screen.width() - 2 * MARGIN) as f32;
-        texts.push(theme.text(l.list.left as f32, heading_base, Role::Heading, Ink::Accent, &fit(theme, Role::Heading, &format!("Packs for {}", self.game), heading_room)));
+        texts.push(theme.text(l.list.left as f32, heading_base, Role::Heading, Ink::Accent, &fit(theme, Role::Heading, &format!("{} {}", tr("Packs for", "Pakete für"), self.game), heading_room)));
 
         theme.panel(surface, l.list);
         let visible = visible_rows(&l);
         self.scroll(visible);
         let room = (l.rows.width() - 12) as f32;
         let empty = match &self.contents {
-            Contents::Loading => Some("Fetching the list ...".to_string()),
+            Contents::Loading => Some(tr("Fetching the list ...", "Die Liste wird geholt ...").to_string()),
             Contents::Failed(reason) => Some(reason.clone()),
-            Contents::Packs(entries) if entries.is_empty() => Some("No packs for this game yet.".to_string()),
+            Contents::Packs(entries) if entries.is_empty() => Some(tr("No packs for this game yet.", "Noch keine Pakete für dieses Spiel.").to_string()),
             Contents::Packs(_) => None,
         };
         if let Some(text) = empty {
@@ -262,9 +263,9 @@ impl Online {
             let ink = |normal: Ink| if chosen { Ink::Chosen } else { normal };
             let (state, state_ink) = match &entry.installed {
                 Installed::No => ("", Ink::Dim),
-                Installed::Yes => ("installed", Ink::Dim),
-                Installed::Older(_) => ("update", Ink::Accent),
-                Installed::Withdrawn => ("withdrawn", Ink::Dim),
+                Installed::Yes => (tr("installed", "installiert"), Ink::Dim),
+                Installed::Older(_) => (tr("update", "Update"), Ink::Accent),
+                Installed::Withdrawn => (tr("withdrawn", "zurückgezogen"), Ink::Dim),
             };
             let state_width = theme.width(Role::Small, state);
             let base = (top + BASE) as f32;
@@ -289,12 +290,12 @@ impl Online {
             let room = l.preview.width() as f32;
             let mut lines = vec![
                 (Ink::Normal, format!("{} {}", entry.name, entry.version)),
-                (Ink::Dim, format!("{} by {}", entry.kind, entry.authors)),
-                (Ink::Dim, format!("{}, licence {}", entry.size, entry.licence)),
+                (Ink::Dim, format!("{} {} {}", entry.kind, tr("by", "von"), entry.authors)),
+                (Ink::Dim, format!("{}, {} {}", entry.size, tr("licence", "Lizenz"), entry.licence)),
             ];
             match &entry.installed {
-                Installed::Older(old) => lines.push((Ink::Accent, format!("Installed: {old}"))),
-                Installed::Withdrawn => lines.push((Ink::Accent, "No longer in the pack library; still installed".to_string())),
+                Installed::Older(old) => lines.push((Ink::Accent, format!("{}: {old}", tr("Installed", "Installiert")))),
+                Installed::Withdrawn => lines.push((Ink::Accent, tr("No longer in the pack library; still installed", "Nicht mehr in der Paket-Bibliothek, noch installiert").to_string())),
                 _ => {}
             }
             let description_lines = 7 - lines.len();
@@ -303,9 +304,9 @@ impl Online {
                 texts.push(theme.text(l.preview.left as f32, (l.about + LINE * k as i32) as f32, Role::Small, *ink, &fit(theme, Role::Small, line, room)));
             }
             let (label, active) = match entry.installed {
-                Installed::No => ("Install", true),
-                Installed::Older(_) => ("Update", true),
-                Installed::Yes | Installed::Withdrawn => ("Installed", false),
+                Installed::No => (tr("Install", "Installieren"), true),
+                Installed::Older(_) => (tr("Update", "Aktualisieren"), true),
+                Installed::Yes | Installed::Withdrawn => (tr("Installed", "Installiert"), false),
             };
             let active = active && self.busy.is_none();
             theme.button(surface, l.button, active, active);
@@ -317,12 +318,12 @@ impl Online {
 
         let bottom = (screen.bottom - 8) as f32;
         let (hint, ink) = match (&self.busy, &self.message) {
-            (Some(busy), _) => (format!("{busy}   Esc: back"), Ink::Accent),
+            (Some(busy), _) => (format!("{busy}   {}", tr("Esc: back", "Esc: zurück")), Ink::Accent),
             (None, Some(message)) => (message.clone(), Ink::Accent),
             (None, None) => match chosen.map(|entry| &entry.installed) {
-                Some(Installed::Yes | Installed::Withdrawn) => ("↑ ↓: choose   Esc: back".to_string(), Ink::Dim),
-                Some(_) => ("Return: install   ↑ ↓: choose   Esc: back".to_string(), Ink::Dim),
-                None => ("Esc: back".to_string(), Ink::Dim),
+                Some(Installed::Yes | Installed::Withdrawn) => (tr("↑ ↓: choose   Esc: back", "↑ ↓: wählen   Esc: zurück").to_string(), Ink::Dim),
+                Some(_) => (tr("Return: install   ↑ ↓: choose   Esc: back", "Eingabe: installieren   ↑ ↓: wählen   Esc: zurück").to_string(), Ink::Dim),
+                None => (tr("Esc: back", "Esc: zurück").to_string(), Ink::Dim),
             },
         };
         let source_width = theme.width(Role::Small, &self.source);

@@ -6,6 +6,7 @@
 //! keeps the settings, applies a change at once and saves it. Under the list
 //! a line about the chosen row and the port's notes, as on the keys page.
 
+use crate::language::tr;
 use crate::{Ink, Key, Rect, Role, Theme, fit};
 
 /// A row of the page.
@@ -33,7 +34,7 @@ impl Row {
 
 /// "On" or "Off".
 pub fn on_off(on: bool) -> &'static str {
-    if on { "On" } else { "Off" }
+    if on { tr("On", "An") } else { tr("Off", "Aus") }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -128,7 +129,7 @@ impl Options {
             let base = (r.top + BASE) as f32;
             let (label, value) = match rows.get(k) {
                 Some(row) => (row.label.as_str(), row.value.as_deref()),
-                None => ("Back", None),
+                None => (tr("Back", "Zurück"), None),
             };
             texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, label));
             if let Some(v) = value {
@@ -138,12 +139,12 @@ impl Options {
         }
         let below = row_rect(p, count).top + 4;
         theme.rule(surface, Rect::new(p.left + 12, below, p.right - 12, below + 1));
-        let about = rows.get(self.selected).map_or("Back to the menu", |r| r.about.as_str());
+        let about = rows.get(self.selected).map_or(tr("Back to the menu", "Zurück zum Menü"), |r| r.about.as_str());
         let room = (p.width() - 32) as f32;
         for (k, (line, ink)) in std::iter::once((about, Ink::Normal)).chain(notes.iter().map(|n| (*n, Ink::Dim))).enumerate() {
             texts.push(theme.text(p.left as f32 + 16.0, (below + 18 + 16 * k as i32) as f32, Role::Small, ink, &fit(theme, Role::Small, line, room)));
         }
-        texts.push(theme.text(p.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, "↑ ↓ choose   ← → change   Return: take   Esc: back"));
+        texts.push(theme.text(p.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, tr("↑ ↓ choose   ← → change   Return: take   Esc: back", "↑ ↓ wählen   ← → ändern   Eingabe: übernehmen   Esc: zurück")));
         texts
     }
 }

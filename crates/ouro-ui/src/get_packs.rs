@@ -20,6 +20,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use ouro_pack::index::{Index, Pack, Release};
 use ouro_pack::semver::Version;
 
+use crate::language::tr;
 use crate::online::{Contents, Entry, Installed, Online};
 use crate::{Rect, Theme};
 
@@ -84,8 +85,23 @@ pub fn installed(store: &ouro_pack::Store) -> Vec<Here> {
 fn kind_text(kind: ouro_pack::Kind) -> String {
     match kind {
         ouro_pack::Kind::Mod => "Mod".to_string(),
-        ouro_pack::Kind::Levels => "Level pack".to_string(),
+        ouro_pack::Kind::Levels => tr("Level pack", "Level-Paket").to_string(),
     }
+}
+
+/// What went wrong with the library, as `ouro_pack::online` says it, in the player's language. What is left in
+/// English are details that help who made the pack or the port, not the player.
+fn in_words(error: &str) -> String {
+    const GERMAN: [(&str, &str); 6] = [
+        ("no connection to the pack library", "keine Verbindung zur Paket-Bibliothek"),
+        ("not found in the pack library", "nicht in der Paket-Bibliothek gefunden"),
+        ("the pack library answered", "die Paket-Bibliothek antwortete mit"),
+        ("the pack library could not be reached", "die Paket-Bibliothek ist nicht erreichbar"),
+        ("the download broke off", "das Herunterladen brach ab"),
+        ("too large", "zu groß"),
+    ];
+    let known = GERMAN.iter().find_map(|&(english, german)| Some((tr(english, german), error.strip_prefix(english)?)));
+    known.map_or(error.to_string(), |(words, rest)| format!("{words}{rest}"))
 }
 
 /// The key of an installed pack's own preview among the previews (theirs
@@ -224,6 +240,7 @@ impl<G, P: Send + 'static> GetPacks<G, P> {
                 News::Index(Err(error)) => {
                     eprintln!("pack library: {error}");
                     // "no connection to the pack library" -> "No connection to the pack library."
+                    let error = in_words(&error);
                     let mut letters = error.chars();
                     let sentence = letters.next().map(|first| first.to_uppercase().chain(letters).collect::<String>()).unwrap_or_default();
                     self.screen.contents = Contents::Failed(format!("{sentence}."));
@@ -234,21 +251,21 @@ impl<G, P: Send + 'static> GetPacks<G, P> {
                 News::Progress(read, total) => {
                     let name = self.downloading.clone().unwrap_or_default();
                     self.screen.busy = Some(match total {
-                        Some(total) if total > 0 => format!("Downloading {name}: {} %", read * 100 / total),
-                        _ => format!("Downloading {name}: {}", size_text(read)),
+                        Some(total) if total > 0 => format!("{} {name}: {} %", tr("Downloading", "Lade"), read * 100 / total),
+                        _ => format!("{} {name}: {}", tr("Downloading", "Lade"), size_text(read)),
                     });
                 }
                 News::Pack(result) => {
                     let name = self.downloading.take().unwrap_or_default();
                     match result {
                         Ok(bytes) => {
-                            self.screen.busy = Some(format!("Checking {name} ..."));
+                            self.screen.busy = Some(format!("{} {name} ...", tr("Checking", "Prüfe")));
                             self.downloaded = Some(bytes);
                         }
                         Err(error) => {
                             eprintln!("downloading {name}: {error}");
                             self.screen.busy = None;
-                            self.screen.message = Some(format!("Not installed: {error}"));
+                            self.screen.message = Some(format!("{}: {}", tr("Not installed", "Nicht installiert"), in_words(&error)));
                         }
                     }
                 }
@@ -280,7 +297,7 @@ impl<G, P: Send + 'static> GetPacks<G, P> {
     /// Download the pack `id`.
     pub fn download(&mut self, id: &str) {
         let Some((pack, release)) = self.release(id).cloned() else { return };
-        self.screen.busy = Some(format!("Downloading {} ...", pack.name));
+        self.screen.busy = Some(format!("{} {} ...", tr("Downloading", "Lade"), pack.name));
         self.screen.message = None;
         self.downloading = Some(pack.name);
         let (sender, stop) = (self.sender.clone(), self.stop.clone());

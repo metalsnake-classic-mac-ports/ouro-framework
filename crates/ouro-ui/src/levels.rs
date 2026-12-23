@@ -8,6 +8,7 @@
 //! The port gives the rows, draws the preview into the rectangle it is
 //! given and supplies the lines under it; Return gives the row back.
 
+use crate::language::tr;
 use crate::{Ink, Key, Mark, Rect, Role, Theme, fit};
 
 /// A row of the list.
@@ -190,7 +191,7 @@ impl Levels {
         for (k, (line, ink)) in details.iter().enumerate() {
             texts.push(theme.text(l.preview.left as f32, (l.details + 16 * k as i32) as f32, Role::Small, *ink, &fit(theme, Role::Small, line, room)));
         }
-        texts.push(theme.text(l.list.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, "↑ ↓ choose   ← →: a page   Return: play   Esc: back"));
+        texts.push(theme.text(l.list.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, tr("↑ ↓ choose   ← →: a page   Return: play   Esc: back", "↑ ↓ wählen   ← →: seitenweise   Eingabe: spielen   Esc: zurück")));
         texts
     }
 }

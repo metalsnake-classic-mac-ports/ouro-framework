@@ -30,6 +30,8 @@ room, the layout gets a setting; a game does not rebuild a screen.
     `ouro-pack`'s `online`), the marks of what is installed; generic over
     the port's picture type. The port says which packs it has and
     installs a pack downloaded as one added from a file (Quagmire, Harry).
+  - `language`: English or German; the port sets it once (else English), a
+    text stands with its translation where it is used (`tr`).
   - `browser`: choosing a file inside the game (full screen, gamepad),
     for where dragging a file onto the window does not work.
   - `menu`: a game's main menu, a column of entries in a box the port

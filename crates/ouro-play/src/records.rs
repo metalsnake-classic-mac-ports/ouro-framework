@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use ouro_ui::Ink;
+use ouro_ui::language::tr;
 use serde::{Deserialize, Serialize};
 
 /// A done run: its length in the game's frames, its deaths.
@@ -89,16 +90,21 @@ impl Records {
     pub fn lines(&self, level: i32) -> Vec<(String, Ink)> {
         match self.levels.get(&level) {
             Some(r) => {
-                let t = |t: Time| format!("{}  ({} {})", clock(t.frames, self.rate), t.deaths, if t.deaths == 1 { "death" } else { "deaths" });
-                vec![(format!("Best:    {}", t(r.best)), Ink::Accent), (format!("First:   {}", t(r.first)), Ink::Normal), (format!("Latest:  {}", t(r.latest)), Ink::Normal)]
+                let t = |t: Time| format!("{}  ({} {})", clock(t.frames, self.rate), t.deaths, deaths_word(t.deaths));
+                vec![(format!("{}{}", tr("Best:    ", "Beste:   "), t(r.best)), Ink::Accent), (format!("{}{}", tr("First:   ", "Erste:   "), t(r.first)), Ink::Normal), (format!("{}{}", tr("Latest:  ", "Letzte:  "), t(r.latest)), Ink::Normal)]
             }
-            None => vec![("Not done yet".into(), Ink::Dim)],
+            None => vec![(tr("Not done yet", "Noch nicht geschafft").into(), Ink::Dim)],
         }
     }
 
     pub fn path(&self) -> Option<&Path> {
         self.path.as_deref()
     }
+}
+
+/// "death" or "deaths" in the language that is set.
+pub fn deaths_word(deaths: u32) -> &'static str {
+    if deaths == 1 { tr("death", "Tod") } else { tr("deaths", "Tode") }
 }
 
 /// m:ss of `frames` at `rate` a second.

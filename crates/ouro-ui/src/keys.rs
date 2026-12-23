@@ -5,6 +5,7 @@
 //! ends the wait with [`Keys::done`]. Under the list a line about the
 //! chosen action and the port's notes (how the mouse or the sticks work).
 
+use crate::language::tr;
 use crate::{Ink, Key, Rect, Role, Theme, fit};
 
 /// An action and what it is bound to now.
@@ -102,15 +103,15 @@ impl Keys {
         theme.backdrop(surface, screen);
         let rows = bindings.len() + 2;
         let p = panel(screen, rows, notes.len());
-        texts.push(theme.text(p.left as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, "Keys"));
+        texts.push(theme.text(p.left as f32, (screen.top + MARGIN + 14) as f32, Role::Heading, Ink::Accent, tr("Keys", "Tasten")));
         theme.panel(surface, p);
         // the columns: after the longest action, then after the longest key
-        let action_w = bindings.iter().map(|b| theme.width(Role::Row, &b.action)).fold(theme.width(Role::Row, "Defaults"), f32::max);
+        let action_w = bindings.iter().map(|b| theme.width(Role::Row, &b.action)).fold(theme.width(Role::Row, tr("Defaults", "Vorgaben")), f32::max);
         let key_x = p.left as f32 + 16.0 + action_w + 24.0;
-        let key_w = bindings.iter().map(|b| theme.width(Role::Row, &b.key)).fold(theme.width(Role::Row, "Key"), f32::max);
+        let key_w = bindings.iter().map(|b| theme.width(Role::Row, &b.key)).fold(theme.width(Role::Row, tr("Key", "Taste")), f32::max);
         let pad_x = key_x + key_w + 24.0;
         let head = (p.top - 6) as f32;
-        texts.push(theme.text(key_x, head, Role::Small, Ink::Dim, "Key"));
+        texts.push(theme.text(key_x, head, Role::Small, Ink::Dim, tr("Key", "Taste")));
         // a game without gamepad bindings (yet) shows no column for them
         if bindings.iter().any(|b| !b.pad.is_empty()) {
             texts.push(theme.text(pad_x, head, Role::Small, Ink::Dim, "Gamepad"));
@@ -127,27 +128,27 @@ impl Keys {
                 Some(b) => {
                     texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, &b.action));
                     if self.waiting && chosen {
-                        texts.push(theme.text(key_x, base, Role::Row, ink, "press a key or a pad button..."));
+                        texts.push(theme.text(key_x, base, Role::Row, ink, tr("press a key or a pad button...", "Taste oder Gamepad-Knopf drücken...")));
                     } else {
                         texts.push(theme.text(key_x, base, Role::Row, ink, &b.key));
                         texts.push(theme.text(pad_x, base, Role::Row, ink, &b.pad));
                     }
                 }
-                None => texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, if k == bindings.len() { "Defaults" } else { "Back" })),
+                None => texts.push(theme.text(p.left as f32 + 16.0, base, Role::Row, ink, if k == bindings.len() { tr("Defaults", "Vorgaben") } else { tr("Back", "Zurück") })),
             }
         }
         let below = row_rect(p, rows).top + 4;
         theme.rule(surface, Rect::new(p.left + 12, below, p.right - 12, below + 1));
         let about = match bindings.get(self.selected) {
             Some(b) => b.about.as_str(),
-            None if self.selected == bindings.len() => "The original's keys and the usual pad buttons",
-            None => "Back to the menu",
+            None if self.selected == bindings.len() => tr("The original's keys and the usual pad buttons", "Die Tasten des Originals und die üblichen Gamepad-Knöpfe"),
+            None => tr("Back to the menu", "Zurück zum Menü"),
         };
         let room = (p.width() - 32) as f32;
         for (k, (line, ink)) in std::iter::once((about, Ink::Normal)).chain(notes.iter().map(|n| (*n, Ink::Dim))).enumerate() {
             texts.push(theme.text(p.left as f32 + 16.0, (below + 18 + 16 * k as i32) as f32, Role::Small, ink, &fit(theme, Role::Small, line, room)));
         }
-        let hint = if self.waiting { "Press the new key or button   Esc / Start: keep the old one" } else { "↑ ↓ choose   Return: change   Esc: back" };
+        let hint = if self.waiting { tr("Press the new key or button   Esc / Start: keep the old one", "Neue Taste oder neuen Knopf drücken   Esc / Start: die alte behalten") } else { tr("↑ ↓ choose   Return: change   Esc: back", "↑ ↓ wählen   Eingabe: ändern   Esc: zurück") };
         texts.push(theme.text(p.left as f32, (screen.bottom - 8) as f32, Role::Hint, Ink::Dim, hint));
         texts
     }
