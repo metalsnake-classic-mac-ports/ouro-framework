@@ -50,6 +50,21 @@ source and the path, and `--locked` fails on the path form.)
    newer framework needs a new framework tag first.
 4. A CI of a port checks out both repositories side by side, as at home.
 
+## A Windows test build without a release
+
+The ports' `windows.yml`, started by hand without a tag, builds the port's
+branch with the framework's `main` as pushed (`FRAMEWORK_REF` counts only for
+a release) and keeps the zip as a workflow artifact; nothing is published:
+
+```sh
+gh workflow run windows.yml --ref main -R metalsnake-classic-mac-ports/Ouro-Quagmire
+gh run download <run id> -R metalsnake-classic-mac-ports/Ouro-Quagmire
+```
+
+(`--ref master` for S.C.Out; not a tag: that would be a release build.) It
+fails on `--locked` when the port's `Cargo.lock` is behind the framework:
+update the lock file in the port then.
+
 ## The version
 
 One version for all crates (`workspace.package.version`), raised with
