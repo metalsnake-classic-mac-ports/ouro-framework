@@ -54,7 +54,11 @@ source and the path, and `--locked` fails on the path form.)
 
 The ports' `windows.yml`, started by hand without a tag, builds the port's
 branch with the framework's `main` as pushed (`FRAMEWORK_REF` counts only for
-a release) and keeps the zip as a workflow artifact; nothing is published:
+a release) and keeps the zip as a workflow artifact; nothing is published.
+`--version`, the artifact and the folder in the zip carry the build's date and
+the port's commit (`0.3.0+test.20261224.e8b3385`; the workflow sets `OURO_BUILD`).
+The version in `Cargo.toml` stays: packs are checked against it, and a
+pre-release such as `0.4.0-test` would not satisfy `>=0.3.0`.
 
 ```sh
 gh workflow run windows.yml --ref main -R metalsnake-classic-mac-ports/Ouro-Quagmire
